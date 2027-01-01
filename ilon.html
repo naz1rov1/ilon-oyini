@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Ilon</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: radial-gradient(circle at top, #2b1b5a, #07071a 70%);
+        color: white;
+        font-family: "Segoe UI", sans-serif;
+        user-select: none;
+      }
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        letter-spacing: 6px;
+        color: #7dffea;
+        text-shadow:
+          0 0 10px #00ffd0,
+          0 0 30px #00ffd0;
+      }
+      .hisob {
+        display: flex;
+        gap: 12px;
+      }
+      .hisob div {
+        min-width: 120px;
+        text-align: center;
+        padding: 6px 16px;
+        background: #ffffff12;
+        border: 1px solid #ffffff25;
+        border-radius: 12px;
+      }
+      .hisob b {
+        display: block;
+        font-size: 26px;
+        color: #ffe66d;
+      }
+      canvas {
+        width: min(92vw, 50vh, 440px);
+        aspect-ratio: 1;
+        touch-action: none;
+        background: #0b0b22;
+        border: 2px solid #7b5cff;
+        border-radius: 16px;
+        box-shadow: 0 0 25px #7b5cff99;
+      }
+      .pad {
+        display: grid;
+        grid-template-columns: repeat(3, 68px);
+        gap: 8px;
+      }
+      button {
+        font-size: 22px;
+        color: white;
+        padding: 12px;
+        cursor: pointer;
+        touch-action: manipulation;
+        background: #ffffff14;
+        border: 1px solid #7b5cff;
+        border-radius: 14px;
+      }
+      button:active {
+        background: #7b5cff;
+        transform: scale(0.94);
+      }
+      #qayta {
+        font-size: 17px;
+        font-weight: bold;
+        padding: 12px 30px;
+        border: 0;
+        background: linear-gradient(90deg, #ff4d8d, #7b5cff);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>NEON ILON</h1>
+
+    <div class="hisob">
+      <div>Ochko<b id="ochko">0</b></div>
+      <div>Rekord<b id="rekord">0</b></div>
+    </div>
+
+    <canvas id="maydon" width="400" height="400"></canvas>
+
+    <div class="pad">
+      <span></span><button onclick="buril(0, -1)">▲</button><span></span>
+      <button onclick="buril(-1, 0)">◀</button>
+      <button onclick="buril(0, 1)">▼</button>
+      <button onclick="buril(1, 0)">▶</button>
+    </div>
+
+    <button id="qayta" onclick="boshla()">↻ Qayta boshlash</button>
+
+    <script>
+      const chizgich = document.getElementById("maydon").getContext("2d");
+      const katak = 20;
+      let ilon, yon, keyingi, olma, ochko, tugadi;
+      let rekord = Number(localStorage.getItem("rekord")) || 0;
+
+      function boshla() {
+        ilon = [
+          [10, 10],
+          [9, 10],
+          [8, 10],
+        ];
+        yon = [1, 0];
+        keyingi = [1, 0];
+        ochko = 0;
+        tugadi = false;
+        olmaQoy();
+        chiz();
+      }
+
+      function olmaQoy() {
+        do {
+          olma = [
+            Math.floor(Math.random() * 20),
+            Math.floor(Math.random() * 20),
+          ];
+        } while (ilon.some((b) => b[0] === olma[0] && b[1] === olma[1]));
+      }
+
+      function kvadrat(x, y, rang) {
+        chizgich.fillStyle = rang;
+        chizgich.shadowColor = rang;
+        chizgich.shadowBlur = 12;
+        chizgich.beginPath();
+        chizgich.roundRect(
+          x * katak + 1,
+          y * katak + 1,
+          katak - 2,
+          katak - 2,
+          6,
+        );
+        chizgich.fill();
+        chizgich.shadowBlur = 0;
+      }
+
+      function doira(x, y, r, rang) {
+        chizgich.fillStyle = rang;
+        chizgich.beginPath();
+        chizgich.arc(x, y, r, 0, Math.PI * 2);
+        chizgich.fill();
+      }
+
+      function chiz() {
+        chizgich.clearRect(0, 0, 400, 400);
+
+        // shaxmatsimon fon
+        chizgich.fillStyle = "#ffffff08";
+        for (let x = 0; x < 20; x++)
+          for (let y = 0; y < 20; y++)
+            if ((x + y) % 2)
+              chizgich.fillRect(x * katak, y * katak, katak, katak);
+
+        // olma
+        chizgich.shadowColor = "#ff4d6d";
+        chizgich.shadowBlur = 18;
+        doira(olma[0] * katak + 10, olma[1] * katak + 10, 8, "#ff4d6d");
+        chizgich.shadowBlur = 0;
+
+        // ilon
+        ilon.forEach((b, i) =>
+          kvadrat(
+            b[0],
+            b[1],
+            i === 0 ? "#eaff6b" : `hsl(${160 + i * 4}, 90%, 55%)`,
+          ),
+        );
+
+        // ko'zlar
+        const markazX = ilon[0][0] * katak + 10;
+        const markazY = ilon[0][1] * katak + 10;
+        for (const t of [-4, 4]) {
+          doira(
+            markazX + yon[0] * 4 + yon[1] * t,
+            markazY + yon[1] * 4 + yon[0] * t,
+            2.5,
+            "#111",
+          );
+        }
+
+        document.getElementById("ochko").textContent = ochko;
+        document.getElementById("rekord").textContent = rekord;
+
+        if (tugadi) {
+          chizgich.fillStyle = "#000000b0";
+          chizgich.fillRect(0, 0, 400, 400);
+          chizgich.fillStyle = "white";
+          chizgich.textAlign = "center";
+          chizgich.font = "bold 36px sans-serif";
+          chizgich.fillText("O'yin tugadi!", 200, 190);
+          chizgich.font = "20px sans-serif";
+          chizgich.fillText("Ochko: " + ochko, 200, 230);
+        }
+      }
+
+      function qadam() {
+        if (tugadi) return;
+
+        yon = keyingi;
+        const bosh = [ilon[0][0] + yon[0], ilon[0][1] + yon[1]];
+        const yedi = bosh[0] === olma[0] && bosh[1] === olma[1];
+
+        const devor =
+          bosh[0] < 0 || bosh[0] >= 20 || bosh[1] < 0 || bosh[1] >= 20;
+        const ozi = ilon.some((b) => b[0] === bosh[0] && b[1] === bosh[1]);
+
+        if (devor || ozi) {
+          tugadi = true;
+          chiz();
+          return;
+        }
+
+        ilon.unshift(bosh);
+
+        if (yedi) {
+          ochko++;
+          if (ochko > rekord) {
+            rekord = ochko;
+            localStorage.setItem("rekord", rekord);
+          }
+          olmaQoy();
+        } else {
+          ilon.pop();
+        }
+
+        chiz();
+      }
+
+      function buril(x, y) {
+        if (x === -yon[0] && y === -yon[1]) return; // orqaga qaytmaydi
+        keyingi = [x, y];
+      }
+
+      document.addEventListener("keydown", (e) => {
+        const yonalish = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+        }[e.key];
+        if (yonalish) {
+          e.preventDefault();
+          buril(...yonalish);
+        }
+        if (e.key === "Enter" && tugadi) boshla();
+      });
+
+      boshla();
+      setInterval(qadam, 140);
+    </script>
+  </body>
+</html>
